@@ -1,0 +1,22 @@
+GANTI fungsi doGet() lama di Code.gs dengan fungsi berikut.
+Jangan mengganti fungsi backend lain.
+
+function doGet(e) {
+  if (e && e.parameter && e.parameter.bridge === '1') {
+    const template = HtmlService.createTemplateFromFile('Bridge');
+    template.allowedOrigin = PropertiesService.getScriptProperties().getProperty('GITHUB_PAGES_ORIGIN') || 'https://sinterkaka.github.io';
+    template.nonce = String(e.parameter.nonce || '');
+    return template.evaluate()
+      .setTitle('Koneksi Aplikasi Kehadiran Guru')
+      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  }
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Sistem Kehadiran dan Perizinan Guru')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+CATATAN:
+- Buat file HTML baru bernama Bridge di proyek Apps Script, lalu salin isi Bridge.html.
+- Tambahkan Script Property GITHUB_PAGES_ORIGIN = https://sinterkaka.github.io
+- Apps Script Web App harus dideploy ulang sebagai versi baru.
+- URL /exec hanya dimasukkan ke konstanta GAS_BRIDGE_URL pada index.html GitHub Pages.

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head><base target="_top"><meta charset="utf-8"></head>
+<body>
+<script>
+const ALLOWED_PARENT_ORIGIN = <?!= JSON.stringify(allowedOrigin) ?>;
+const NONCE = <?!= JSON.stringify(nonce) ?>;
+const CHANNEL = 'poncol-guru-piket-api-v1';
+const ALLOWED_METHODS = new Set([
+  'login','logout','getInitialData','saveIzin','updateJamKembali','saveAbsence',
+  'updateRecord','deleteRecord','importGuru','saveUser','saveJadwal',
+  'adminListUsers','adminResetPassword'
+]);
+function sendToParent(message) {
+  // top digunakan karena HtmlService dapat membuat iframe sandbox bertingkat.
+  window.top.postMessage({...message, channel:CHANNEL, nonce:NONCE}, ALLOWED_PARENT_ORIGIN);
+}
+window.addEventListener('message', function(event) {
+  if (event.origin !== ALLOWED_PARENT_ORIGIN || event.source !== window.top) return;
+  const m = event.data;
+  if (!m || m.channel !== CHANNEL || m.type !== 'request' || m.nonce !== NONCE) return;
+  if (!ALLOWED_METHODS.has(m.fn) || typeof google === 'undefined' || !google.script || !google.script.run) {
+    sendToParent({type:'response',id:m.id,ok:false,error:'Metode server tidak tersedia.'}); return;
+  }
+  try {
+    const runner = google.script.run
+      .withSuccessHandler(result => sendToParent({type:'response',id:m.id,ok:true,result}))
+      .withFailureHandler(error => sendToParent({type:'response',id:m.id,ok:false,error:(error && error.message) || String(error)}));
+    runner[m.fn](...(Array.isArray(m.args) ? m.args : []));
+  } catch (error) {
+    sendToParent({type:'response',id:m.id,ok:false,error:error.message || String(error)});
+  }
+});
+sendToParent({type:'ready'});
+</script>
+</body>
+</html>

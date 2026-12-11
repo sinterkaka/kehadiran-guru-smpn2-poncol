@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem Kehadiran dan Perizinan Guru</title>
+<style>
+:root{--navy:#17324d;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#65748b;--line:#e2e8f0;--white:#fff;--green:#0f9f6e;--red:#dc2626}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#17324d,#2563eb);color:white;padding:24px clamp(16px,4vw,42px)}
+header h1{margin:0;font-size:clamp(21px,3vw,30px)}header p{margin:6px 0 0;color:#dbeafe}.school-name{font-size:13px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:#bfdbfe;margin-bottom:7px}
+main{max-width:1250px;margin:22px auto;padding:0 16px 40px}.login-panel{max-width:460px;margin:24px auto}.notice{padding:14px 16px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;color:#9a3412;margin-bottom:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.tab,button{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer}.tab{background:#e2e8f0;color:#334155}.tab.active,button.primary{background:var(--blue);color:white}button.secondary{background:#e2e8f0;color:#243247}button:disabled{opacity:.5;cursor:not-allowed}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}.card,.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:17px;box-shadow:0 3px 12px #0f172a08}.metric{font-size:28px;font-weight:800;color:var(--navy)}.muted{color:var(--muted);font-size:13px}.panel{margin-top:14px}.panel h2{font-size:18px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd5e1;border-radius:8px;background:white;font:inherit}textarea{min-height:75px;resize:vertical}.form-actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc;color:#475569} .hidden{display:none!important}.status{display:inline-block;border-radius:30px;background:#dbeafe;color:#1d4ed8;padding:3px 9px;font-size:12px}.msg{margin:12px 0;padding:11px 13px;border-radius:8px;background:#dcfce7;color:#166534}.msg.err{background:#fee2e2;color:#991b1b}.footer{color:var(--muted);font-size:12px;text-align:center;padding:20px}
+@media(max-width:600px){header{padding:20px 16px}.toolbar{display:grid;grid-template-columns:1fr 1fr}.tab{padding:10px 8px}.panel{padding:13px}}
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body { background:#fff !important; color:#000 !important; font-size:10pt; }
+  body * { visibility:hidden !important; }
+  #reports, #reports * { visibility:visible !important; }
+  header, main > .footer, #notice, #loginPanel, #userline, #metrics, #tabs, #message,
+  #dashboard, #record, #admin { display:none !important; }
+  main { display:block !important; max-width:none !important; margin:0 !important; padding:0 !important; }
+  #app { display:block !important; }
+  #reports { display:block !important; position:absolute; left:0; top:0; width:100%; margin:0 !important; padding:0 !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; }
+  #reports h2 { display:block !important; margin:0 0 4mm !important; font-size:16pt; text-align:center; color:#000 !important; }
+  #reports > .muted { display:block !important; color:#333 !important; text-align:center; margin:0 0 5mm !important; }
+  #reports .grid2, #reports .form-actions, #reports label, #reports input, #reports select { display:none !important; }
+  #reports .table-wrap { overflow:visible !important; width:100% !important; }
+  #reports table { width:100% !important; min-width:0 !important; border-collapse:collapse !important; font-size:9pt !important; }
+  #reports thead { display:table-header-group; }
+  #reports tr { break-inside:avoid; page-break-inside:avoid; }
+  #reports th, #reports td { border:1px solid #777 !important; padding:5px !important; color:#000 !important; background:#fff !important; }
+  #reports th:last-child, #reports td:last-child { display:none !important; }
+  #reports .status { background:#fff !important; color:#000 !important; padding:0 !important; }
+}
+</style>
+</head>
+<body>
+<header><div class="school-name">SMP NEGERI 2 PONCOL</div><h1>📋 Sistem Kehadiran & Perizinan Guru</h1><p>Pengelolaan izin, tugas dinas, cuti, dan laporan sekolah</p></header>
+<main>
+<div id="notice" class="notice hidden"></div>
+<section id="loginPanel" class="panel login-panel">
+  <h2>Login Pengguna</h2>
+  <p class="muted">Masuk menggunakan akun aplikasi yang diberikan administrator sekolah.</p>
+  <form id="loginForm">
+    <label>Username</label><input name="username" autocomplete="username" required placeholder="Masukkan username">
+    <label>Password</label><input name="password" type="password" autocomplete="current-password" required placeholder="Masukkan password">
+    <div class="form-actions"><button class="primary" type="submit">Login</button></div>
+  </form>
+  <div id="loginMessage"></div>
+</section>
+<div id="app" class="hidden">
+<div id="userline" class="muted"></div>
+<div class="cards" id="metrics"></div>
+<nav class="toolbar" id="tabs"></nav>
+<div id="message"></div>
+<section id="dashboard" class="panel"></section>
+<section id="record" class="panel hidden"></section>
+<section id="reports" class="panel hidden"></section>
+<section id="admin" class="panel hidden"></section>
+</div>
+<div class="footer">Aplikasi internal sekolah · Data disimpan pada Google Spreadsheet yang dikonfigurasi</div>
+</main>
+<script>
+let state={session:null,data:{},active:'dashboard',token:null};
+const $=id=>document.getElementById(id);
+// Konfigurasi koneksi backend Apps Script. Ganti URL placeholder setelah deployment backend siap.
+const GAS_BRIDGE_URL = 'https://script.google.com/macros/s/AKfycbyIU1IEINGZdtvVODIOhlOBT6Hy_W_RNULCtZuxHy219XIu24_VyHs_1mmY1rhVokdu/exec';
+const API_CHANNEL = 'poncol-guru-piket-api-v1';
+const API_NONCE = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+let bridgeFrame = null, bridgeReady = false, bridgeReadyResolve = null;
+const pendingCalls = new Map();
+const bridgeReadyPromise = new Promise(resolve => { bridgeReadyResolve = resolve; });
+function initApiBridge(){
+  if (!GAS_BRIDGE_URL || GAS_BRIDGE_URL.includes('PASTE_APPS_SCRIPT')) {
+    $('loginMessage').innerHTML = '<div class="msg err">Backend belum dikonfigurasi. Administrator perlu memasang URL Apps Script pada index.html.</div>';
+    return;
+  }
+  window.addEventListener('message', event => {
+    const msg = event.data;
+    if (!msg || msg.channel !== API_CHANNEL || msg.nonce !== API_NONCE) return;
+    if (msg.type === 'ready') { bridgeReady = true; bridgeReadyResolve(); return; }
+    if (msg.type === 'response' && pendingCalls.has(msg.id)) {
+      const call = pendingCalls.get(msg.id); pendingCalls.delete(msg.id);
+      if (msg.ok) call.resolve(msg.result);
+      else call.reject(new Error(msg.error || 'Permintaan ke server gagal.'));
+    }
+  });
+  bridgeFrame = document.createElement('iframe');
+  bridgeFrame.title = 'Koneksi aman aplikasi ke server';
+  bridgeFrame.setAttribute('aria-hidden','true');
+  bridgeFrame.style.cssText = 'position:absolute;width:1px;height:1px;border:0;left:-10000px;top:-10000px';
+  const u = new URL(GAS_BRIDGE_URL);
+  u.searchParams.set('bridge','1'); u.searchParams.set('nonce',API_NONCE);
+  bridgeFrame.src = u.toString();
+  document.body.appendChild(bridgeFrame);
+}
+async function callServer(fn,...args){
+  const allowed = ['login','logout','getInitialData','saveIzin','updateJamKembali','saveAbsence','updateRecord','deleteRecord','importGuru','saveUser','saveJadwal','adminListUsers','adminResetPassword'];
+  if (!allowed.includes(fn)) throw new Error('Operasi server tidak diizinkan.');
+  if (!bridgeFrame) throw new Error('Koneksi backend belum siap.');
+  await Promise.race([bridgeReadyPromise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('Backend belum merespons. Periksa URL dan deployment Apps Script.')),20000))]);
+  return new Promise((resolve,reject)=>{
+    const id = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())+Math.random());
+    pendingCalls.set(id,{resolve,reject});
+    bridgeFrame.contentWindow.postMessage({channel:API_CHANNEL,type:'request',nonce:API_NONCE,id,fn,args},'*');
+    setTimeout(()=>{if(pendingCalls.has(id)){pendingCalls.delete(id);reject(new Error('Waktu tunggu server habis.'));}},30000);
+  });
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showMsg(s,err=false){$('message').innerHTML=`<div class="msg ${err?'err':''}">${esc(s)}</div>`}
+function norm(s){return String(s||'').toLowerCase().replaceAll('_',' ')}
+async function init(){
+  initApiBridge();
+  $('loginForm').onsubmit=async e=>{
+    e.preventDefault();
+    const f=Object.fromEntries(new FormData(e.target));
+    $('loginMessage').innerHTML='';
+    try {
+      const r=await callServer('login',f.username,f.password);
+      state.token=r.token; state.session=r.session;
+      $('loginPanel').classList.add('hidden');
+      $('notice').classList.add('hidden');
+      await loadData();
+    } catch(err) {
+      $('loginMessage').innerHTML='<div class="msg err">'+esc(err.message)+'</div>';
+    }
+  };
+}
+async function loadData(){
+  try {
+    const r=await callServer('getInitialData',state.token);
+    if(!r.session || !r.session.authenticated){await doLogout();$('loginMessage').innerHTML='<div class="msg err">'+esc(r.session?.message||'Silakan login kembali.')+'</div>';return;}
+    state.session=r.session;state.data=r.data||{};
+    $('app').classList.remove('hidden');
+    $('userline').innerHTML='Masuk sebagai <b>'+esc(state.session.nama)+'</b> · '+esc(state.session.peran)+' <button class="secondary" onclick="doLogout()">Keluar</button>';
+    render();
+  } catch(e) { showMsg(e.message,true); }
+}
+async function doLogout(){try{if(state.token)await callServer('logout',state.token)}catch(e){}state.token=null;state.session=null;state.data={};$('app').classList.add('hidden');$('loginPanel').classList.remove('hidden');}
+function render(){renderMetrics();renderTabs();renderDashboard();renderRecord();renderReports();renderAdmin();switchTab(state.active)}
+function renderMetrics(){const d=state.data;const izin=d.izin||[],dinas=d.dinas||[],cuti=d.cuti||[];$('metrics').innerHTML=[['Catatan Izin',izin.length],['Tugas Dinas',dinas.length],['Cuti / Tanpa Keterangan',cuti.length],['Guru Aktif',(d.guru||[]).length]].map(x=>`<div class="card"><div class="muted">${x[0]}</div><div class="metric">${x[1]}</div></div>`).join('')}
+function renderTabs(){let role=norm(state.session.peran);let tabs=[['dashboard','Ringkasan'],['reports','Laporan']];if(state.data.canRecord)tabs.push(['record','Input Data']);if(state.data.canManage)tabs.push(['admin','Admin']);$('tabs').innerHTML=tabs.map(t=>`<button class="tab ${state.active===t[0]?'active':''}" onclick="switchTab('${t[0]}')">${t[1]}</button>`).join('')}
+function switchTab(t){state.active=t;['dashboard','record','reports','admin'].forEach(k=>$(k).classList.toggle('hidden',k!==t));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick').includes("'"+t+"'")))}
+function renderDashboard(){let d=state.data;let izin=(d.izin||[]).slice().reverse().slice(0,8);$('dashboard').innerHTML=`<h2>Ringkasan Aktivitas</h2><p class="muted">Data terbaru yang dapat Anda akses berdasarkan peran akun.</p><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Nama Guru</th><th>Jenis</th><th>Keluar</th><th>Kembali</th><th>Status</th></tr></thead><tbody>${izin.map(r=>`<tr><td>${esc(r.Tanggal)}</td><td>${esc(r.Nama_Guru)}</td><td>${esc(r.Jenis)}</td><td>${esc(r.Jam_Keluar)}</td><td>${esc(r.Jam_Kembali)}</td><td><span class="status">${esc(r.Status)}</span></td></tr>`).join('')||'<tr><td colspan="6">Belum ada catatan.</td></tr>'}</tbody></table></div>`}
+function guruOptions(){return (state.data.guru||[]).map(g=>`<option value="${esc(g.ID_Guru)}">${esc(g.Nama)}${g.NIP?' · '+esc(g.NIP):''}</option>`).join('')}
+function renderRecord(){if(!state.data.canRecord){$('record').innerHTML='<h2>Input Data</h2><p>Akun ini tidak memiliki izin pencatatan.</p>';return}
+$('record').innerHTML=`<h2>Input Data Guru</h2><div class="grid2"><div><h3>Catat izin keluar / kembali</h3><form id="izinForm"><label>Guru</label><select name="idGuru" required><option value="">Pilih guru</option>${guruOptions()}</select><label>Tanggal</label><input name="tanggal" type="date" required value="${new Date().toLocaleDateString('en-CA')}"><label>Jenis</label><select name="jenis"><option>Izin Pribadi</option><option>Izin Dinas</option><option>Keperluan Sekolah</option></select><label>Jam keluar</label><input name="jamKeluar" type="time"><label>Jam kembali (boleh dikosongkan dahulu)</label><input name="jamKembali" type="time"><label>Alasan / keterangan</label><textarea name="alasan"></textarea><div class="form-actions"><button class="primary">Simpan Izin</button></div></form></div><div><h3>Catat ketidakhadiran</h3><form id="absForm"><label>Guru</label><select name="idGuru" required><option value="">Pilih guru</option>${guruOptions()}</select><label>Jenis catatan</label><select name="jenis"><option>Tugas Dinas</option><option>Cuti</option><option>Tanpa Keterangan</option></select><label>Tanggal mulai</label><input name="tanggalMulai" type="date" required><label>Tanggal selesai</label><input name="tanggalSelesai" type="date"><label>Tujuan tugas dinas (jika relevan)</label><input name="tujuan"><label>Jenis cuti (jika relevan)</label><input name="jenisCuti" placeholder="Tahunan, sakit, dan sebagainya"><label>Keterangan</label><textarea name="keterangan"></textarea><div class="form-actions"><button class="primary">Simpan Catatan</button></div></form></div></div>`;
+$('izinForm').onsubmit=async e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));try{const r=await callServer('saveIzin',state.token,f);showMsg(r.message);await refresh()}catch(err){showMsg(err.message,true)}};
+$('absForm').onsubmit=async e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));try{const r=await callServer('saveAbsence',state.token,f);showMsg(r.message);await refresh()}catch(err){showMsg(err.message,true)}};
+}
+function renderReports(){let d=state.data;let all=[
+...(d.izin||[]).map(r=>({ID:r.ID_Transaksi,Tanggal:r.Tanggal,TanggalSelesai:r.Tanggal,Nama_Guru:r.Nama_Guru,Jenis:r.Jenis||'Izin',Alasan:r.Alasan||'',Status:r.Status||'Tercatat',_type:'Izin',ID_Guru:r.ID_Guru,Jam_Keluar:r.Jam_Keluar,Jam_Kembali:r.Jam_Kembali})),
+...(d.dinas||[]).map(r=>({ID:r.ID,Tanggal:r.Tanggal_Mulai,TanggalSelesai:r.Tanggal_Selesai,Nama_Guru:r.Nama_Guru,Jenis:'Tugas Dinas',Alasan:[r.Tujuan,r.Keterangan].filter(Boolean).join(' — '),Tujuan:r.Tujuan||'',Keterangan:r.Keterangan||'',Status:r.Status||'Tercatat',_type:'Dinas',ID_Guru:r.ID_Guru})),
+...(d.cuti||[]).map(r=>({ID:r.ID,Tanggal:r.Tanggal_Mulai,TanggalSelesai:r.Tanggal_Selesai,Nama_Guru:r.Nama_Guru,Jenis:(String(r.Jenis_Cuti||'').toLowerCase()==='tanpa keterangan'?'Tanpa Keterangan':(r.Jenis_Cuti||'Cuti')),Jenis_Cuti:r.Jenis_Cuti||'',Alasan:r.Keterangan||'',Keterangan:r.Keterangan||'',Status:r.Status||'Tercatat',_type:'Cuti',ID_Guru:r.ID_Guru}))
+];$('reports').innerHTML=`<h2>Rekap Laporan</h2><p class="muted">Laporan mencakup izin keluar/kembali, tugas dinas, cuti, dan ketidakhadiran tanpa keterangan.</p><div class="grid2"><div><label>Filter nama guru</label><input id="filterName" placeholder="Cari nama…"></div><div><label>Filter bulan (YYYY-MM)</label><input id="filterMonth" type="month"></div></div><div class="form-actions"><button class="secondary" onclick="window.print()">Cetak laporan</button><button class="secondary" onclick="downloadCSV()">Unduh CSV</button><button class="secondary" onclick="refresh()">Muat ulang data</button></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Guru</th><th>Jenis</th><th>Keterangan</th><th>Status</th>${state.data.canRecord?'<th>Aksi</th>':''}</tr></thead><tbody id="reportRows"></tbody></table></div>`;
+$('filterName').addEventListener('input',filterReports);$('filterMonth').addEventListener('change',filterReports);state.reportRows=all;filterReports()}
+function filterReports(){let name=($('filterName')?.value||'').toLowerCase(),month=$('filterMonth')?.value||'';let rows=(state.reportRows||[]).filter(r=>(String(r.Nama_Guru||'').toLowerCase().includes(name))&&(!month||String(r.Tanggal||'').startsWith(month)||String(r.TanggalSelesai||'').startsWith(month)));$('reportRows').innerHTML=rows.map(r=>{let rentang=r.TanggalSelesai&&r.TanggalSelesai!==r.Tanggal?`${esc(r.Tanggal)} s.d. ${esc(r.TanggalSelesai)}`:esc(r.Tanggal);return `<tr><td>${rentang}</td><td>${esc(r.Nama_Guru)}</td><td>${esc(r.Jenis)}</td><td>${esc(r.Alasan)}</td><td>${esc(r.Status)}</td>${state.data.canRecord?`<td><button type="button" class="secondary" onclick="editReport('${r._type}','${esc(r.ID)}')">Edit</button> <button type="button" class="secondary" onclick="deleteReport('${r._type}','${esc(r.ID)}')">Hapus</button></td>`:''}</tr>`}).join('')||'<tr><td colspan="5">Belum ada data pada filter ini. Coba muat ulang atau periksa data di spreadsheet.</td></tr>'}
+async function editReport(type,id){
+ const r=(state.reportRows||[]).find(x=>x._type===type&&String(x.ID)===String(id)); if(!r)return;
+ const guruList=state.data.guru||[]; const currentGuru=guruList.find(g=>String(g.ID_Guru)===String(r.ID_Guru));
+ const idGuru=prompt('ID Guru untuk '+r.Nama_Guru+' (ID saat ini: '+(r.ID_Guru||'')+')',r.ID_Guru||''); if(idGuru===null)return;
+ const tanggalMulai=prompt('Tanggal mulai/tanggal izin (YYYY-MM-DD)',String(r.Tanggal||'')); if(tanggalMulai===null)return;
+ let form={idGuru:idGuru,tanggal:tanggalMulai,tanggalMulai:tanggalMulai,tanggalSelesai:prompt('Tanggal selesai (YYYY-MM-DD)',String(r.TanggalSelesai||r.Tanggal||'')),jenis:r.Jenis,keterangan:r.Keterangan||r.Alasan||'',tujuan:r.Tujuan||'',jamKeluar:r.Jam_Keluar||'',jamKembali:r.Jam_Kembali||'',jenisCuti:r.Jenis_Cuti||''};
+ if(form.tanggalSelesai===null)return;
+ if(type==='Izin'){
+   form.jenis=prompt('Jenis izin',r.Jenis||'Izin Pribadi'); if(form.jenis===null)return;
+   form.jamKeluar=prompt('Jam keluar (HH:MM)',r.Jam_Keluar||''); if(form.jamKeluar===null)return;
+   form.jamKembali=prompt('Jam kembali (HH:MM)',r.Jam_Kembali||''); if(form.jamKembali===null)return;
+   form.keterangan=prompt('Alasan/keterangan',r.Alasan||''); if(form.keterangan===null)return;
+ } else {
+   form.jenis=type==='Dinas'?'Tugas Dinas':prompt('Jenis ketidakhadiran: Cuti atau Tanpa Keterangan',r.Jenis||'Cuti'); if(form.jenis===null)return;
+   if(type==='Dinas'){form.tujuan=prompt('Tujuan tugas dinas',r.Tujuan||'');if(form.tujuan===null)return;}
+   if(type==='Cuti'&&form.jenis!=='Tanpa Keterangan'){form.jenisCuti=prompt('Jenis cuti',r.Jenis_Cuti||'Cuti');if(form.jenisCuti===null)return;}
+   form.keterangan=prompt('Keterangan',r.Keterangan||r.Alasan||''); if(form.keterangan===null)return;
+ }
+ if(!guruList.some(g=>String(g.ID_Guru)===String(form.idGuru))){showMsg('ID Guru tidak ditemukan pada daftar guru.',true);return;}
+ try{const result=await callServer('updateRecord',state.token,type,id,form);showMsg(result.message);await refresh()}catch(e){showMsg(e.message,true)}
+}
+async function deleteReport(type,id){const r=(state.reportRows||[]).find(x=>x._type===type&&String(x.ID)===String(id));if(!r)return;if(!confirm('Hapus catatan '+r.Jenis+' untuk '+r.Nama_Guru+' tanggal '+r.Tanggal+'? Data yang dihapus tidak dapat dipulihkan.'))return;try{const result=await callServer('deleteRecord',state.token,type,id);showMsg(result.message);await refresh()}catch(e){showMsg(e.message,true)}}
+function downloadCSV(){let rows=state.reportRows||[];let data=[['Tanggal Mulai','Tanggal Selesai','Nama Guru','Jenis','Keterangan','Status'],...rows.map(r=>[r.Tanggal,r.TanggalSelesai||r.Tanggal,r.Nama_Guru,r.Jenis,r.Alasan,r.Status])];let csv=data.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.download='rekap-kehadiran-guru.csv';a.click();URL.revokeObjectURL(a.href)}
+function renderAdmin(){if(!state.data.canManage){$('admin').innerHTML='';return}
+$('admin').innerHTML=`<h2>Panel Admin</h2><div class="grid2"><div><h3>Import data guru (CSV)</h3><p class="muted">Header CSV yang didukung: id_guru,nama,nip,email,mata_pelajaran. Kolom nama wajib.</p><input id="csvFile" type="file" accept=".csv,text/csv"><div class="form-actions"><button class="primary" onclick="doImport()">Import CSV</button></div></div><div><h3>Manajemen Pengguna</h3><p class="muted">Tambah akun, atur peran/status, dan password awal.</p><form id="userForm"><label>Username login</label><input name="username" required placeholder="contoh: guru01"><label>Password awal (minimal 10 karakter)</label><input name="password" type="password" minlength="10" placeholder="Isi untuk mengatur password"><label>Nama</label><input name="nama" required><label>Peran</label><select name="peran"><option>Guru</option><option>Guru Piket</option><option>Kepala Sekolah</option><option>Admin</option></select><label>Mapping ID Guru (untuk akun guru)</label><select name="idGuru"><option value="">Tidak dipetakan</option>${guruOptions()}</select><label>Status</label><select name="status"><option>Aktif</option><option>Nonaktif</option></select><div class="form-actions"><button class="primary">Simpan pengguna</button></div></form></div><div><h3>Jadwal guru piket</h3><form id="jadwalForm"><label>Tanggal</label><input name="tanggal" type="date" required><label>Email petugas</label><input name="email" type="email" required><label>Sesi</label><select name="sesi"><option>Sehari penuh</option><option>Pagi</option><option>Siang</option></select><label>Keterangan</label><input name="keterangan"><div class="form-actions"><button class="primary">Simpan jadwal</button></div></form></div><div><h3>Persiapan spreadsheet</h3><p>Jalankan fungsi <code>setupSheets()</code> satu kali dari editor Apps Script untuk membuat sheet standar yang belum ada.</p><p class="muted">Sheet yang sudah berisi data tidak akan ditimpa.</p></div></div>`;
+$('userForm').onsubmit=async e=>{e.preventDefault();try{let r=await callServer('saveUser',state.token,Object.fromEntries(new FormData(e.target)));showMsg(r.message)}catch(err){showMsg(err.message,true)}};
+$('jadwalForm').onsubmit=async e=>{e.preventDefault();try{let r=await callServer('saveJadwal',state.token,Object.fromEntries(new FormData(e.target)));showMsg(r.message);await refresh()}catch(err){showMsg(err.message,true)}};
+$('admin').insertAdjacentHTML('beforeend', `<div class="panel"><h2>Daftar Pengguna</h2><p class="muted">Password tidak ditampilkan. Gunakan tombol Reset Password untuk mengatur ulang.</p><div class="table-wrap"><table><thead><tr><th>Username</th><th>Nama</th><th>Peran</th><th>ID Guru</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="usersRows"><tr><td colspan="6">Memuat pengguna…</td></tr></tbody></table></div></div>`);
+renderUsers();
+}
+async function renderUsers(){
+ try {
+  const users=await callServer('adminListUsers',state.token);
+  $('usersRows').innerHTML=users.map(u=>`<tr><td>${esc(u.Username)}</td><td>${esc(u.Nama)}</td><td>${esc(u.Peran)}</td><td>${esc(u.ID_Guru)}</td><td>${esc(u.Status)}</td><td><button type="button" class="secondary" onclick="resetUserPassword('${String(u.Username).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}')">Reset Password</button></td></tr>`).join('') || '<tr><td colspan="6">Belum ada pengguna.</td></tr>';
+ } catch(err) { $('usersRows').innerHTML=`<tr><td colspan="6">${esc(err.message)}</td></tr>`; }
+}
+async function resetUserPassword(username){
+ const password=prompt('Masukkan password baru untuk '+username+' (minimal 10 karakter):');
+ if(password===null)return;
+ if(password.length<10){showMsg('Password minimal 10 karakter.',true);return}
+ if(!confirm('Ubah password akun '+username+'?'))return;
+ try{const r=await callServer('adminResetPassword',state.token,username,password);showMsg(r.message)}catch(err){showMsg(err.message,true)}
+}
+async function doImport(){let f=$('csvFile').files[0];if(!f){showMsg('Pilih file CSV terlebih dahulu.',true);return}try{let txt=await f.text();let r=await callServer('importGuru',state.token,txt);showMsg(r.message);await refresh()}catch(e){showMsg(e.message,true)}}
+async function refresh(){const r=await callServer('getInitialData',state.token);state.session=r.session;state.data=r.data||{};render()}
+init();
+</script>
+</body></html>
